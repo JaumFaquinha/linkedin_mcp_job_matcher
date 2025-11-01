@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Results - LinkedIn MCP Job Matcher</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+    <style>
+      body { padding: 1rem; }
+      .card { border: 1px solid #eee; border-radius: 12px; padding: 1rem; margin-bottom: 1rem;}
+      .score { font-size: 1.25rem; font-weight: 700; }
+      .bad { color: #b00020; } .ok { color: #8a6; } .good { color: #1a73e8; }
+      .pill { background: #eef; border-radius: 999px; padding: 0.15rem 0.6rem; margin: 0.1rem; display:inline-block;}
+      .grid { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; }
+      .small { color: #666; font-size: 0.9rem; }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <h2>Top 5 Candidates</h2>
+      <p class="small">Processed {{ total|default(0, true) }} profiles. Below are the five best matches.</p>
+
+      {% if errors and errors|length > 0 %}
+      <details>
+        <summary>{{ errors|length }} perfil(is) falhou ao analisar</summary>
+        <ul>
+          {% for e in errors %}
+            <li class="small">{{ e }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+      {% endif %}
+
+      {% for c in top5 %}
+      <div class="card">
+        <div class="grid">
+          <div>
+            <h4>
+              <a href="{{ c['url'] }}" target="_blank" rel="noopener">
+                {{ c['headline']|default(c['url'], true) }}
+              </a>
+            </h4>
+            <div class="score {{ 'good' if (c['score']|default(0, true))>=80 else 'ok' if (c['score']|default(0, true))>=60 else 'bad' }}">
+              {{ c['score']|default(0, true) }}%
+            </div>
+
+            <p>{{ c['reasons']|default(c['explanation'], true) }}</p>
+
+            <div>
+              {% for s in (c['skills']|default([], true))[:10] %}
+                <span class="pill">{{ s }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div>
+            <strong>Breakdown</strong>
+            <ul>
+              <li>
+                Required skills hit:
+                {{
+                  (((c['components']['required_skills_hit_ratio']|default(0, true)) * 100) | round(1))
+                }}%
+              </li>
+              <li>
+                Desired skills hit:
+                {{
+                  (((c['components']['desired_skills_hit_ratio']|default(0, true)) * 100) | round(1))
+                }}%
+              </li>
+              <li>
+                Experience:
+                {{
+                  (((c['components']['experience_score']|default(0, true)) * 100) | round(1))
+                }}%
+                ({{ c['components']['experience_years']|default(0, true) }} years)
+              </li>
+              <li>
+                Education:
+                {{
+                  (((c['components']['education_score']|default(0, true)) * 100) | round(1))
+                }}%
+                (level {{ c['components']['education_level']|default(0, true) }})
+              </li>
+              <li>
+                Normalized skills count:
+                {{ c['components']['normalized_profile_skills_count']|default(0, true) }}
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+
+      <p><a href="/">&#8592; Back</a></p>
+    </main>
+  </body>
+</html>

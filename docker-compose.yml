@@ -1,0 +1,25 @@
+services:
+  linkedin-mcp:
+    image: stickerdaniel/linkedin-mcp-server:latest
+    container_name: linkedin-mcp
+    environment:
+      # Passe o valor completo, com prefixo li_at=
+      LINKEDIN_COOKIE: ${LINKEDIN_COOKIE}
+    # ARGUMENTOS CORRETOS:
+    command: ["--transport","streamable-http","--host","0.0.0.0","--port","8080","--cookie","${LINKEDIN_COOKIE}"]
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+  app:
+    build: .
+    container_name: job-matcher-app
+    environment:
+      # Point the FastAPI app to the MCP server inside the compose network
+      MCP_HTTP_URL: http://linkedin-mcp:8080/mcp
+      # MCP_PROFILE_TOOL: get_person_profile   # uncomment if your MCP exposes a different tool name
+    ports:
+      - "8000:8000"
+    depends_on:
+      - linkedin-mcp
+    restart: unless-stopped
